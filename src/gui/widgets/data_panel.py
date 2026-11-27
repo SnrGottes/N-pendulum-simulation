@@ -1,7 +1,7 @@
 from PyQt6.QtCore import Qt
-from src.gui.widgets.widgets import DataWidget
+from src.gui.widgets.widgets import DataWidget, Button
 from PyQt6.QtWidgets import (
-    QWidget, QVBoxLayout, QScrollArea
+    QWidget, QHBoxLayout, QVBoxLayout, QScrollArea, QSplitter
 )
 
 class DataPanel(QWidget):
@@ -14,6 +14,7 @@ class DataPanel(QWidget):
 
         self.panel_configuration()  # Main Widget Settings
         self.layout_configuration() # Creating and Configuring the Main Layout
+        self.adding_buttons()       # Creating and Configuring Data-Handling Buttons
         self.adding_data_widgets()  # Creating and Configuring Data-Handling Widgets
 
     def panel_configuration(self):
@@ -26,8 +27,18 @@ class DataPanel(QWidget):
 
     def layout_configuration(self):
         #
-        outer_layout = QVBoxLayout(self)
-        outer_layout.setContentsMargins(4, 4, 4, 4)
+        root_layout = QVBoxLayout(self)
+        root_layout.setContentsMargins(0, 0, 0, 0)
+        #
+        self.outer_splitter = QSplitter(Qt.Orientation.Vertical)
+        self.outer_splitter.setChildrenCollapsible(False)
+        self.outer_splitter.setContentsMargins(4, 4, 4, 4)
+        root_layout.addWidget(self.outer_splitter)
+
+        #
+        button_widget = QWidget()
+        self.button_layout = QHBoxLayout(button_widget)
+        self.button_layout.setContentsMargins(0, 0, 0, 0)
 
         #
         self.scroll_area = QScrollArea()
@@ -40,13 +51,25 @@ class DataPanel(QWidget):
         self.scroll_area.setVerticalScrollBarPolicy(
             Qt.ScrollBarPolicy.ScrollBarAsNeeded
         )
-        outer_layout.addWidget(self.scroll_area)
+
+        #
+        self.outer_splitter.addWidget(button_widget)
+        self.outer_splitter.addWidget(self.scroll_area)
 
         #
         self.content_widget = QWidget()
         self.scroll_area.setWidget(self.content_widget)
 
         self.main_layout = QVBoxLayout(self.content_widget)
+
+    def adding_buttons(self):
+        self.save_as_button = Button('save as')
+        self.save_button = Button('save')
+        self.download_button = Button('download')
+
+        self.button_layout.addWidget(self.save_as_button)
+        self.button_layout.addWidget(self.save_button)
+        self.button_layout.addWidget(self.download_button)
 
     def adding_data_widgets(self):
         self.data_spin_boxes: dict = {} # Variable for storing added widgets
