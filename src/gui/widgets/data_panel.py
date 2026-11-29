@@ -95,6 +95,10 @@ class DataPanel(QWidget):
         self.main_layout.addStretch()
 
     def update_pendulmum(self, neu_pendulmum_name: str):
+        for parm_name, widget in self.data_spin_boxes.items():
+            value = widget.get_value()
+            self.sim_settings[self.pendulmum_name][parm_name] = value
+
         self.pendulmum_name = neu_pendulmum_name
         self.data_spin_boxes.clear()
 
