@@ -10,13 +10,16 @@ from src.gui.widgets.widgets import (
 class PendulmumSelectPanel(QWidget):
     signal = pyqtSignal(str)
 
-    def __init__(self, panel_settings: dict, sim_settings: dict, parent=None):
+    def __init__(self, panel_settings: dict, sim_settings: dict, pendulmum_name: str, parent=None):
         super().__init__(parent)
         self.settings = panel_settings
         self.sim_settings = sim_settings
         self.panel_configuration()
         self.layout_configuration()
         self.adding_pendulmum_widgets()
+
+        self.active_pendulum = pendulmum_name
+        self.pendulmum_widgets[pendulmum_name].setEnabled(False)
 
     def panel_configuration(self):
         self.setMinimumSize(
@@ -74,4 +77,8 @@ class PendulmumSelectPanel(QWidget):
 
     def on_pendulmum_clicked(self, name: str):
         print(f"Select pendulmum: {name}")
+
+        self.pendulmum_widgets[self.active_pendulum].setEnabled(True)
+        self.active_pendulum = name
+        self.pendulmum_widgets[name].setEnabled(False)
         self.signal.emit(name)

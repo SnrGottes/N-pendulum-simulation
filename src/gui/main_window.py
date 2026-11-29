@@ -41,6 +41,7 @@ class MainWindow(QMainWindow):
         self.PendulmumSelectPanel = PendulmumSelectPanel(
             self.gui_settings['panels']['pendulmum_select_panel'],
             self.sim_settings,
+            self.sim_settings['pendulmums_list']['list'][0]
         )
         self.DataPanel = DataPanel(
             self.gui_settings['panels']['data_panel'],
