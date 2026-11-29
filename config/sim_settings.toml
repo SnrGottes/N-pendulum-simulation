@@ -1,26 +1,27 @@
 [pendulmums_list]
 list = [
-    'pendulmum_1',
-    'pendulmum_2'
+    "pendulmum_1",
+    "pendulmum_2",
 ]
 
 [pendulmum_1]
-color = '#4444ff'
-number_of_links = 2
+color = "#4444ff"
+number_of_links = 2.0
 
 [pendulmum_2]
-color = '#ff4444'
-number_of_links = 4
+color = "#ff4444"
+number_of_links = 3.0
 
 [pendulmum_parms_list]
 list = [
-    'number_of_links'
+    "number_of_links",
 ]
 
 [number_of_links]
-title = 'Number of links'
-tool_tip = 'The number of links the selected pendulum will have'
-unit = '1'
+title = "Number of links"
+tool_tip = "The number of links the selected pendulum will have"
+unit = "1"
+
 [number_of_links.values]
 min_value = 1
 max_value = 4

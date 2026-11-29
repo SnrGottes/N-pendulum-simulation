@@ -4,6 +4,9 @@ from PyQt6.QtWidgets import (
     QWidget, QHBoxLayout, QVBoxLayout, QScrollArea, QSplitter
 )
 
+from src.config_loader import ConfigLoader
+ConfigLoader = ConfigLoader()
+
 class DataPanel(QWidget):
     def __init__(self, panel_settings: dict, sim_settings: dict, pendulmum_name: str, parent=None):
         super().__init__(parent)
@@ -63,12 +66,16 @@ class DataPanel(QWidget):
         self.main_layout = QVBoxLayout(self.content_widget)
 
     def adding_buttons(self):
-        self.save_as_button = Button('save as')
         self.save_button = Button('save')
+        self.save_as_button = Button('save as')
         self.download_button = Button('download')
 
-        self.button_layout.addWidget(self.save_as_button)
+        self.save_button.clicked.connect(self.save_clicked)
+        self.save_as_button.clicked.connect(self.save_as_clicked)
+        self.download_button.clicked.connect(self.download_clicked)
+
         self.button_layout.addWidget(self.save_button)
+        self.button_layout.addWidget(self.save_as_button)
         self.button_layout.addWidget(self.download_button)
 
     def adding_data_widgets(self):
@@ -99,3 +106,17 @@ class DataPanel(QWidget):
             widget.deleteLater()
         
         self.adding_data_widgets()
+
+    def save_clicked(self):
+        for parm_name, widget in self.data_spin_boxes.items():
+            value = widget.get_value()
+            self.sim_settings[self.pendulmum_name][parm_name] = value
+
+        ConfigLoader.update_sim_settings(self.sim_settings)
+        print('Data saved')
+
+    def save_as_clicked(self):
+        pass
+
+    def download_clicked(self):
+        pass

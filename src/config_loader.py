@@ -1,6 +1,11 @@
+import copy
+import os
+import tempfile
 from pathlib import Path
-import tomllib
 from typing import Any, Dict
+
+import tomli_w
+import tomllib
 
 class ConfigLoader:
     BASE_DIR = Path(__file__).resolve().parent.parent
@@ -35,3 +40,29 @@ class ConfigLoader:
             cls._sim_settings_cache = tomllib.load(f)
 
         return cls._sim_settings_cache
+
+    @staticmethod
+    def _deep_merge(base: Dict[str, Any], updates: Dict[str, Any]) -> Dict[str, Any]:
+        for key, value in updates.items():
+            if isinstance(value, dict) and isinstance(base.get(key), dict):
+                ConfigLoader._deep_merge(base[key], value)
+            else:
+                base[key] = value
+        return base
+
+    @classmethod
+    def update_sim_settings(cls, updates: Dict[str, Any]) -> Dict[str, Any]:
+        merged = cls._deep_merge(copy.deepcopy(cls.get_sim_settings()), updates)
+
+        path = cls.GUI_SIMULATION_PATH
+        fd, tmp_name = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
+        try:
+            with os.fdopen(fd, "wb") as f:
+                tomli_w.dump(merged, f)
+            os.replace(tmp_name, path)
+        except Exception:
+            Path(tmp_name).unlink(missing_ok=True)
+            raise
+
+        cls._sim_settings_cache = merged
+        return merged

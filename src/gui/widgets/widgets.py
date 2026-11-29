@@ -100,3 +100,6 @@ class DataWidget(QWidget):
 
         
         self.setLayout(layout)
+
+    def get_value(self):
+        return self.data_spin_box.value()
