@@ -25,4 +25,5 @@ unit = "1"
 [number_of_links.values]
 min_value = 1
 max_value = 4
+default = 2
 step = 1

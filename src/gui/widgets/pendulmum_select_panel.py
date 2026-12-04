@@ -8,7 +8,8 @@ from src.gui.widgets.widgets import (
 )
 
 class PendulmumSelectPanel(QWidget):
-    signal = pyqtSignal(str)
+    select_signal = pyqtSignal(str)
+    create_signal = pyqtSignal()
 
     def __init__(self, panel_settings: dict, sim_settings: dict, pendulmum_name: str, parent=None):
         super().__init__(parent)
@@ -71,6 +72,7 @@ class PendulmumSelectPanel(QWidget):
         self.neu_pendulmum_widget = NeuPendulmumWidget(
             int(self.settings['height']/PROPORTION_WIDGET_HEIGHT)
         )
+        self.neu_pendulmum_widget.button.clicked.connect(self.neu_pendulmum_clicked)
 
         self.main_layout.addWidget(self.neu_pendulmum_widget)
         self.main_layout.addStretch()
@@ -81,4 +83,7 @@ class PendulmumSelectPanel(QWidget):
         self.pendulmum_widgets[self.active_pendulum].setEnabled(True)
         self.active_pendulum = name
         self.pendulmum_widgets[name].setEnabled(False)
-        self.signal.emit(name)
+        self.select_signal.emit(name)
+
+    def neu_pendulmum_clicked(self):
+        self.create_signal.emit()

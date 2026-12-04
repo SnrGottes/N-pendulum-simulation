@@ -18,3 +18,8 @@ height = 250
 [panels.data_panel]
 width = 200
 height = 250
+
+[create_pendulmum_widget]
+width = 350
+height = 150
+title = 'Create neu pendulmum'

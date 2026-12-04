@@ -4,6 +4,8 @@ from PyQt6.QtWidgets import (
     QWidget, QScrollArea
 )
 
+from src.gui.widgets.widgets import CreatePendulmum
+
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -49,7 +51,8 @@ class MainWindow(QMainWindow):
             self.sim_settings['pendulmums_list']['list'][0]
         )
 
-        self.PendulmumSelectPanel.signal.connect(self.DataPanel.update_pendulmum)
+        self.PendulmumSelectPanel.select_signal.connect(self.DataPanel.update_pendulmum)
+        self.PendulmumSelectPanel.create_signal.connect(self.handle_data_request)
 
     def layout_configuration(self):
         # Creating and Configuring the Main Window Layout
@@ -71,3 +74,18 @@ class MainWindow(QMainWindow):
         splitter.addWidget(sub_splitter)
 
         self.setCentralWidget(splitter)
+
+    def handle_data_request(self):
+        data = self.DataPanel.get_data()
+        
+        self.neu_pendulmum_widget = CreatePendulmum(
+            data, 
+            self.gui_settings['create_pendulmum_widget']
+        )
+        self.neu_pendulmum_widget.show()
+        self.neu_pendulmum_widget.raise_()
+        self.neu_pendulmum_widget.activateWindow()
+        self.neu_pendulmum_widget.signal.connect(self.create_pendulmum)
+
+    def create_pendulmum(self, name: str):
+        print(name)

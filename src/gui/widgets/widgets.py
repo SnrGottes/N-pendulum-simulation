@@ -1,7 +1,8 @@
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
-    QWidget, QLabel, QDoubleSpinBox, QPushButton, QSizePolicy,
-    QHBoxLayout
+    QWidget, QLabel, QDoubleSpinBox, QPushButton, 
+    QSizePolicy, QLineEdit,
+    QHBoxLayout, QVBoxLayout
 )
 
 #
@@ -103,3 +104,74 @@ class DataWidget(QWidget):
 
     def get_value(self):
         return self.data_spin_box.value()
+
+#
+class CreatePendulmum(QWidget):
+    signal = pyqtSignal(str)
+    def __init__(self, data: dict, settings: dict, parent = None):
+        super().__init__(parent)
+        self.data = data
+        self.settings = settings
+
+        self.widget_configuration()
+        self.name_identification()
+        self.fill_layout()
+
+    def widget_configuration(self):
+        self.setWindowTitle(self.settings['title'])
+        self.setMinimumSize(
+            self.settings['width'],
+            self.settings['height']
+        )
+
+        self.setWindowFlags(self.windowFlags() | Qt.WindowType.WindowStaysOnTopHint)
+
+    def name_identification(self):
+        self.name = 'pendulmum_'
+        pendulmum_number = 1
+        while True:
+            temporary_name = self.name + str(pendulmum_number)
+
+            if temporary_name in self.data['pendulmums_list']['list']:
+                pendulmum_number += 1
+            else:
+                break
+
+        self.name += str(pendulmum_number)
+
+    def fill_layout(self):
+        self.layout = QVBoxLayout()
+        self.main_layout = QHBoxLayout()
+        self.layout.addLayout(self.main_layout)
+        self.layout.addStretch()
+
+        self.error_label = Label()
+        self.error_label.setStyleSheet(self.error_label.styleSheet() + 'color: red')
+        self.layout.addWidget(self.error_label)
+
+        self.line_edit = QLineEdit()
+        self.line_edit.setText(self.name)
+        self.main_layout.addWidget(self.line_edit)
+
+        self.btn = Button('create')
+        self.btn.clicked.connect(self.btn_clicked)
+        self.main_layout.addWidget(self.btn)
+
+        self.setLayout(self.layout)
+
+    def btn_clicked(self):
+        self.name = self.line_edit.text()
+        if self.name in self.data['pendulmums_list']['list']:
+            if self.error_label.text().replace("!", "") != "The pendulum's name must not match any existing names":
+                self.error_label.setText("The pendulum's name must not match any existing names")
+            else:
+                self.error_label.setText(self.error_label.text() + '!')
+
+        elif " " in self.name:
+            if self.error_label.text().replace("!", "") != "The pendulum's name must not contain any spaces":
+                self.error_label.setText("The pendulum's name must not contain any spaces")
+            else:
+                self.error_label.setText(self.error_label.text() + '!')
+        else:
+            print(self.name)
+            self.signal.emit(self.name)

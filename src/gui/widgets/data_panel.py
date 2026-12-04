@@ -111,6 +111,9 @@ class DataPanel(QWidget):
         
         self.adding_data_widgets()
 
+    def get_data(self) -> dict:
+        return self.sim_settings
+
     def save_clicked(self):
         for parm_name, widget in self.data_spin_boxes.items():
             value = widget.get_value()
